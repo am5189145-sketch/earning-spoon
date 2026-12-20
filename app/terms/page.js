@@ -13,7 +13,7 @@ const sections = [
   ],
   [
     "Commission",
-    "Talents pay a 20% platform commission on each completed order and receive 80%. Clients currently pay a 0% fee as a launch offer, which may change for future orders."
+    "Talents pay a 20% platform commission on each completed order and receive 80%. Clients pay a 5% platform & escrow fee on each order, which may change for future orders."
   ],
   [
     "Held payments",
