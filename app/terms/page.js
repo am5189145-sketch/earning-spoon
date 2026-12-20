@@ -2,6 +2,10 @@ import Legal from "@/components/Legal";
 
 export const metadata = { title: "Terms of Service" };
 
+const OPERATOR_NAME = "Earning Spoon (Pre-Launch / Beta)";
+const REGISTERED_ADDRESS = "Azamgarh, Uttar Pradesh, India (Registered address pending formal incorporation)";
+const LAST_UPDATED = "20 December 2026";
+
 const sections = [
   [
     "The service",
@@ -34,9 +38,19 @@ const sections = [
   [
     "Disputes",
     "Either party may raise a dispute before an order is completed. We review the available evidence and decide on release or refund. Your legal rights are not affected."
+  ],
+  [
+    "Operator & Contact",
+    `Operated by ${OPERATOR_NAME}. Address: ${REGISTERED_ADDRESS}. Contact: support@earningspoon.com.`
   ]
 ];
 
 export default function Page() {
-  return <Legal title="Terms of Service" sections={sections} />;
+  return (
+    <Legal
+      title="Terms of Service"
+      subtitle={`Last updated: ${LAST_UPDATED} · Operated by ${OPERATOR_NAME}`}
+      sections={sections}
+    />
+  );
 }
