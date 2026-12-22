@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDashboard, box, field, btn, money } from "@/lib/dashboard";
 import DeliverModal from "@/components/DeliverModal";
+import GigCoverField from "@/components/GigCoverField";
 import { getSupabase } from "@/lib/supabase";
 
 const RATE = Number(process.env.NEXT_PUBLIC_USD_INR || 90); // update to the current rate
@@ -10,6 +11,7 @@ const categories = ["Video Editing", "Graphic Design", "Virtual Assistant", "Dat
 export default function TalentDashboard() {
   const { profile, orders, error, load } = useDashboard("talent");
   const [usd, setUsd] = useState(10);
+  const [coverUrl, setCoverUrl] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [delivering, setDelivering] = useState(null);
@@ -23,22 +25,32 @@ export default function TalentDashboard() {
     ["Total Earned", total((o) => o.status === "completed")],
   ];
 
-  async function run(e, action, success) {
+  async function run(e, action, success, onSuccess) {
     e.preventDefault();
     const form = e.currentTarget;
     setBusy(true);
     const { error } = await action(Object.fromEntries(new FormData(form)));
     setBusy(false);
     setMessage(error ? error.message : success);
-    if (!error) { form.reset(); load(); }
+    if (!error) {
+      form.reset();
+      if (onSuccess) onSuccess();
+      load();
+    }
   }
 
   const savePayout = ({ method, account }) => getSupabase().from("profiles")
     .update({ payout_method: `${method}: ${account.trim()}` }).eq("id", profile.id);
 
   const publish = (f) => getSupabase().from("gigs").insert({
-    talent_id: profile.id, title: f.title, description: f.description, category: f.category,
-    price_usd: usd, price_inr: Math.round(usd * RATE), delivery_days: Number(f.days),
+    talent_id: profile.id,
+    title: f.title,
+    description: f.description,
+    category: f.category,
+    price_usd: usd,
+    price_inr: Math.round(usd * RATE),
+    delivery_days: Number(f.days),
+    cover_url: coverUrl || null,
   });
 
   return (
@@ -65,7 +77,7 @@ export default function TalentDashboard() {
         <button disabled={busy} className={btn}>Save</button>
       </form>
 
-      <form onSubmit={(e) => run(e, publish, "Gig published")} className={`${box} space-y-3`}>
+      <form onSubmit={(e) => run(e, publish, "Gig published", () => setCoverUrl(""))} className={`${box} space-y-3`}>
         <h2 className="text-xl font-bold">Create New Gig</h2>
         <input name="title" required placeholder="Title" aria-label="Title" className={field} />
         <textarea name="description" required placeholder="Description" aria-label="Description" className={field} />
@@ -74,6 +86,7 @@ export default function TalentDashboard() {
           <input type="number" min="5" max="100" required value={usd} onChange={(e) => setUsd(e.target.value)} className={field} />
         </label>
         <p className="text-sm text-mist">≈ {money(Math.round(usd * RATE), "INR")}</p>
+        <GigCoverField userId={profile.id} value={coverUrl} onChange={setCoverUrl} />
         <input name="days" type="number" min="1" required placeholder="Delivery days" aria-label="Delivery days" className={field} />
         <button disabled={busy} className={btn}>Publish Gig</button>
       </form>
